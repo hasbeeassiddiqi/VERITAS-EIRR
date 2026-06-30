@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VERITAS | EIRR Dashboard</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Custom animations */
+    .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+    .slide-in { animation: slideIn 0.5s ease-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideIn { from { transform: translateY(1rem); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300 min-h-screen font-sans flex overflow-hidden">
+
+  <!-- SIDEBAR -->
+  <aside class="w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 flex-col transition-colors hidden md:flex h-screen">
+    <div class="p-6 border-b border-slate-200 dark:border-slate-700">
+      <h1 class="text-2xl font-black tracking-tight text-emerald-600 dark:text-emerald-400">VERITAS</h1>
+      <p class="text-xs font-bold text-slate-500 tracking-widest mt-1">EIRR PLATFORM</p>
+    </div>
+    
+    <nav class="flex-1 p-4 space-y-2" id="sidebar-nav">
+      <!-- Nav buttons will be injected here by JS to manage active states easily -->
+    </nav>
+
+    <div class="p-4 border-t border-slate-200 dark:border-slate-700 text-xs text-center text-slate-400" id="app-subtitle">
+      <!-- Subtitle -->
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 flex flex-col h-screen overflow-y-auto">
+    
+    <!-- HEADER / TOPBAR -->
+    <header class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 sticky top-0 z-10 p-4 flex justify-between items-center transition-colors">
+      <div class="flex items-center gap-2 md:hidden">
+         <h1 class="text-xl font-black text-emerald-600 dark:text-emerald-400">VERITAS</h1>
+      </div>
+      <div class="hidden md:block">
+        <h2 class="text-xl font-bold" id="header-title">Dashboard</h2>
+      </div>
+
+      <!-- CONTROLS (Lang & Theme) -->
+      <div class="flex items-center gap-2">
+        <button id="lang-toggle" class="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">
+          <i data-lucide="globe" class="w-4 h-4"></i>
+          <span id="lang-text">ID</span>
+        </button>
+        <button id="theme-toggle" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors flex items-center justify-center">
+          <i data-lucide="moon" class="w-[18px] h-[18px]" id="theme-icon"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto w-full">
+      <!-- GLOBAL AI ALERT -->
+      <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 flex items-center gap-4 text-red-700 dark:text-red-400">
+        <div class="p-2 bg-red-100 dark:bg-red-800/50 rounded-full">
+          <i data-lucide="alert-triangle" class="w-6 h-6 animate-pulse"></i>
+        </div>
+        <div>
+          <p class="font-bold" id="alert-ai">AI ALERT</p>
+        </div>
+      </div>
+
+      <!-- TAB CONTENT CONTAINER -->
+      <div id="tab-content" class="fade-in slide-in">
+        <!-- Dynamic content goes here -->
+      </div>
+    </div>
+  </main>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    // --- DICTIONARY FOR TRANSLATIONS ---
+    const dict = {
+      en: {
+        appTitle: "VERITAS | EIRR",
+        appSubtitle: "GREEN ACCOUNTING | ENVIRONMENTAL INTEGRITY",
+        nav_dashboard: "Dashboard",
+        nav_iot: "IoT & Blockchain",
+        nav_esg: "ESG & EIRR Engine",
+        nav_reports: "Reports",
+        alert_ai: "AI ALERT: Emission spike detected in March (+18%)",
+        kpi_production: "Production",
+        kpi_co2: "CO2 Emission",
+        kpi_waste: "Waste",
+        kpi_eirrVal: "EIRR Value",
+        kpi_esgScore: "ESG Score",
+        chart_trend: "EIRR Performance Trend (Last 6 months)",
+        chart_impact: "ESG Impact Breakdown",
+        ai_insight: "AI Insight: Energy usage contributes 45% of emissions",
+        layer1_title: "LAYER 1 - SENSOR IOT REAL-TIME",
+        iot_co2: "CO2 Emission",
+        iot_water: "Water Quality (pH)",
+        iot_energy: "Energy Consumption",
+        iot_b3: "Hazardous Waste (B3)",
+        sensor_air_status: "Air Sensor: 4 active nodes (5m interval)",
+        sensor_water_status: "Water Sensor: 3 active nodes (10m interval)",
+        sensor_energy_status: "Energy Sensor: 2 active nodes (1m interval)",
+        layer2_title: "LAYER 2 - BLOCKCHAIN LEDGER",
+        bc_nodes: "Total active nodes",
+        bc_consensus: "Consensus reached",
+        bc_immutable: "Data immutable since",
+        status_verified: "Verified",
+        status_pending: "Pending",
+        layer3_title: "LAYER 3 - ESG SCORE (AI ENGINE)",
+        esg_env: "E - Environment",
+        esg_soc: "S - Social",
+        esg_gov: "G - Governance",
+        layer4_title: "LAYER 4 - EIRR CALCULATION & RECOMMENDATION",
+        eirr_conv: "Conventional IRR",
+        eirr_veritas: "VERITAS EIRR",
+        eirr_fin: "Financial IRR",
+        eirr_pen: "Environmental Penalty",
+        eirr_bonus: "Green Bonus (ESG)",
+        eirr_final: "Final EIRR",
+        recom_title: "Recommended - High Priority",
+        recom_desc: "EIRR exceeds conventional IRR by +1.84%. This company has positive financial performance and verified positive environmental impact via blockchain. Suitable for green investment portfolio.",
+        report_msg: "Report generation module standing by."
+      },
+      id: {
+        appTitle: "VERITAS | EIRR",
+        appSubtitle: "AKUNTANSI HIJAU | INTEGRITAS LINGKUNGAN",
+        nav_dashboard: "Dasbor Utama",
+        nav_iot: "IoT & Blockchain",
+        nav_esg: "Mesin ESG & EIRR",
+        nav_reports: "Laporan",
+        alert_ai: "PERINGATAN AI: Lonjakan emisi terdeteksi di bulan Maret (+18%)",
+        kpi_production: "Produksi",
+        kpi_co2: "Emisi CO2",
+        kpi_waste: "Limbah",
+        kpi_eirrVal: "Nilai EIRR",
+        kpi_esgScore: "Skor ESG",
+        chart_trend: "Tren Performa EIRR (6 bulan terakhir)",
+        chart_impact: "Rincian Dampak ESG",
+        ai_insight: "Wawasan AI: Penggunaan energi menyumbang 45% emisi",
+        layer1_title: "LAYER 1 - SENSOR IOT WAKTU NYATA",
+        iot_co2: "Emisi CO2",
+        iot_water: "Kualitas Air (pH)",
+        iot_energy: "Konsumsi Energi",
+        iot_b3: "Limbah B3",
+        sensor_air_status: "Sensor Udara: 4 titik aktif (interval 5m)",
+        sensor_water_status: "Sensor Air: 3 titik aktif (interval 10m)",
+        sensor_energy_status: "Sensor Energi: 2 titik aktif (interval 1m)",
+        layer2_title: "LAYER 2 - BUKU BESAR BLOCKCHAIN",
+        bc_nodes: "Total node aktif",
+        bc_consensus: "Konsensus tercapai",
+        bc_immutable: "Data immutable sejak",
+        status_verified: "Terverifikasi",
+        status_pending: "Tertunda",
+        layer3_title: "LAYER 3 - SKOR ESG (MESIN AI)",
+        esg_env: "E - Lingkungan",
+        esg_soc: "S - Sosial",
+        esg_gov: "G - Tata Kelola",
+        layer4_title: "LAYER 4 - KALKULASI EIRR & REKOMENDASI",
+        eirr_conv: "IRR Konvensional",
+        eirr_veritas: "EIRR VERITAS",
+        eirr_fin: "IRR Finansial",
+        eirr_pen: "Penalti Lingkungan",
+        eirr_bonus: "Bonus Hijau (ESG)",
+        eirr_final: "EIRR Final",
+        recom_title: "Direkomendasikan - Prioritas Tinggi",
+        recom_desc: "EIRR melampaui IRR konvensional sebesar +1.84%. Perusahaan ini memiliki kinerja finansial dan dampak lingkungan positif yang terverifikasi blockchain. Layak masuk portofolio investasi hijau.",
+        report_msg: "Modul pembuatan laporan sedang disiapkan."
+      }
+    };
+
+    // --- STATE ---
+    let lang = 'en';
+    let theme = 'light';
+    let activeTab = 'dashboard';
+
+    // --- COMPONENTS (Functions returning HTML strings) ---
+    const KpiCard = (title, value, unit, trend, isPositive, icon, isNeutral = false) => `
+      <div class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col justify-between transition-colors">
+        <div class="flex justify-between items-start mb-2">
+          <span class="text-slate-500 dark:text-slate-400 text-sm font-medium">${title}</span>
+          <div class="p-2 bg-emerald-50 dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 rounded-lg">
+            <i data-lucide="${icon}" class="w-[18px] h-[18px]"></i>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-baseline gap-1">
+            <h3 class="text-2xl font-bold text-slate-800 dark:text-white">${value}</h3>
+            ${unit ? `<span class="text-sm text-slate-500 dark:text-slate-400">${unit}</span>` : ''}
+          </div>
+          <div class="flex items-center gap-1 text-sm mt-1 font-medium ${isNeutral ? 'text-slate-500' : isPositive ? 'text-emerald-500' : 'text-red-500'}">
+            ${!isNeutral ? (isPositive ? `<i data-lucide="trending-up" class="w-[14px] h-[14px]"></i>` : `<i data-lucide="trending-down" class="w-[14px] h-[14px]"></i>`) : ''}
+            <span>${trend}</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const ProgressBar = (label, value, max = 100, colorClass = "bg-emerald-500") => `
+      <div class="mb-4">
+        <div class="flex justify-between text-sm mb-1">
+          <span class="font-medium text-slate-700 dark:text-slate-300">${label}</span>
+          <span class="text-slate-900 dark:text-white font-bold">${value}/${max}</span>
+        </div>
+        <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2.5">
+          <div class="h-2.5 rounded-full ${colorClass}" style="width: ${(value/max)*100}%"></div>
+        </div>
+      </div>
+    `;
+
+    // --- TAB VIEWS ---
+    const renderDashboard = (t) => `
+      <div class="space-y-6">
+        <!-- KPI GRID -->
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          ${KpiCard(t.kpi_production, "847", "units", "+12%", true, "trending-up")}
+          ${KpiCard(t.kpi_co2, "2.4", "tons", "-8%", true, "cloud-off")}
+          ${KpiCard(t.kpi_waste, "124", "Kg", "-15%", true, "trash-2")}
+          ${KpiCard(t.kpi_eirrVal, "$32,000", "", "-24%", false, "bar-chart-3")}
+          
+          <div class="bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-4 rounded-xl shadow-lg flex flex-col justify-between col-span-2 md:col-span-1">
+            <div class="flex justify-between items-start mb-2">
+              <span class="text-emerald-50 font-medium">${t.kpi_esgScore}</span>
+              <i data-lucide="award" class="text-emerald-200 w-[18px] h-[18px]"></i>
+            </div>
+            <div>
+              <h3 class="text-3xl font-black">78<span class="text-lg font-normal text-emerald-200">/100</span></h3>
+              <div class="text-sm mt-1 text-emerald-100">LIVE</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHARTS AREA -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Line Chart Placeholder -->
+          <div class="lg:col-span-2 bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700">
+            <h3 class="font-bold text-lg mb-6">${t.chart_trend}</h3>
+            <div class="h-64 flex items-end justify-between gap-2 relative pt-4">
+              <div class="absolute inset-0 flex flex-col justify-between text-xs text-slate-400 pointer-events-none">
+                <span>$60k</span><span>$45k</span><span>$30k</span><span>$15k</span><span>$0</span>
+              </div>
+              ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'].map((month, i) => {
+                const heights = [30, 45, 60, 55, 70, 85];
+                return `
+                  <div class="flex-1 flex flex-col justify-end items-center h-full relative z-0 group">
+                    <div class="w-full max-w-[40px] bg-emerald-100 dark:bg-emerald-900/30 rounded-t-md transition-all group-hover:bg-emerald-200 dark:group-hover:bg-emerald-800/50" style="height: ${heights[i]}%"></div>
+                    <span class="text-xs text-slate-500 mt-2">${month}</span>
+                  </div>
+                `;
+              }).join('')}
+              <svg class="absolute inset-0 w-full h-full pb-8 pointer-events-none drop-shadow-md" preserveAspectRatio="none">
+                <polyline points="5%,70% 23%,55% 41%,40% 59%,45% 77%,30% 95%,15%" fill="none" stroke="rgb(16 185 129)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Impact Breakdown -->
+          <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700">
+            <h3 class="font-bold text-lg mb-6">${t.chart_impact}</h3>
+            <div class="space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="w-3 h-3 rounded-full bg-amber-500"></div>
+                <div class="flex-1">
+                  <div class="flex justify-between text-sm mb-1"><span class="text-slate-600 dark:text-slate-300">Energy</span><span class="font-bold">45%</span></div>
+                  <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-2"><div class="bg-amber-500 h-2 rounded-full" style="width: 45%"></div></div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-3 h-3 rounded-full bg-slate-500"></div>
+                <div class="flex-1">
+                  <div class="flex justify-between text-sm mb-1"><span class="text-slate-600 dark:text-slate-300">CO2 Emission</span><span class="font-bold">30%</span></div>
+                  <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-2"><div class="bg-slate-500 h-2 rounded-full" style="width: 30%"></div></div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+                <div class="flex-1">
+                  <div class="flex justify-between text-sm mb-1"><span class="text-slate-600 dark:text-slate-300">Manufacturing</span><span class="font-bold">15%</span></div>
+                  <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width: 15%"></div></div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                <div class="flex-1">
+                  <div class="flex justify-between text-sm mb-1"><span class="text-slate-600 dark:text-slate-300">Waste</span><span class="font-bold">10%</span></div>
+                  <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-2"><div class="bg-red-500 h-2 rounded-full" style="width: 10%"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-6 p-3 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 rounded-lg text-sm flex items-start gap-2 border border-amber-100 dark:border-amber-800/50">
+              <i data-lucide="zap" class="w-4 h-4 mt-0.5 shrink-0"></i>
+              <p>${t.ai_insight}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const renderIot = (t) => `
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- LAYER 1: SENSOR IOT -->
+        <div class="space-y-4">
+          <h3 class="font-black text-lg tracking-wide text-slate-800 dark:text-white flex items-center gap-2">
+            <i data-lucide="cpu" class="text-emerald-500 w-[20px] h-[20px]"></i> ${t.layer1_title}
+          </h3>
+          
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border-l-4 border-slate-500">
+              <div class="text-slate-500 dark:text-slate-400 text-sm mb-1 flex justify-between">
+                ${t.iot_co2} <i data-lucide="leaf" class="w-4 h-4"></i>
+              </div>
+              <div class="text-3xl font-bold">188 <span class="text-sm font-normal text-slate-500">ton/mo</span></div>
+            </div>
+            <div class="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border-l-4 border-blue-500">
+              <div class="text-slate-500 dark:text-slate-400 text-sm mb-1 flex justify-between">
+                ${t.iot_water} <i data-lucide="droplet" class="w-4 h-4"></i>
+              </div>
+              <div class="text-3xl font-bold">6.8 <span class="text-sm font-normal text-slate-500">pH scale</span></div>
+            </div>
+            <div class="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border-l-4 border-amber-500">
+              <div class="text-slate-500 dark:text-slate-400 text-sm mb-1 flex justify-between">
+                ${t.iot_energy} <i data-lucide="zap" class="w-4 h-4"></i>
+              </div>
+              <div class="text-3xl font-bold">159 <span class="text-sm font-normal text-slate-500">MWh/mo</span></div>
+            </div>
+            <div class="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border-l-4 border-red-500">
+              <div class="text-slate-500 dark:text-slate-400 text-sm mb-1 flex justify-between">
+                ${t.iot_b3} <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </div>
+              <div class="text-3xl font-bold">9 <span class="text-sm font-normal text-slate-500">ton/mo</span></div>
+            </div>
+          </div>
+
+          <!-- Sensor Statuses -->
+          <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 p-2 space-y-2 mt-4">
+            ${[
+              { label: t.sensor_air_status, icon: 'leaf', color: 'text-slate-500' },
+              { label: t.sensor_water_status, icon: 'droplet', color: 'text-blue-500' },
+              { label: t.sensor_energy_status, icon: 'zap', color: 'text-amber-500' },
+            ].map(sensor => `
+              <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-700/50 rounded-lg">
+                <div class="flex items-center gap-3">
+                  <i data-lucide="${sensor.icon}" class="w-[18px] h-[18px] ${sensor.color}"></i>
+                  <span class="text-sm font-medium">${sensor.label}</span>
+                </div>
+                <span class="px-2 py-1 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 text-xs rounded-full font-bold">Online</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- LAYER 2: BLOCKCHAIN LEDGER -->
+        <div class="space-y-4">
+          <h3 class="font-black text-lg tracking-wide text-slate-800 dark:text-white flex items-center gap-2">
+            <i data-lucide="link" class="text-blue-500 w-[20px] h-[20px]"></i> ${t.layer2_title}
+          </h3>
+          
+          <div class="bg-slate-900 text-emerald-400 font-mono text-sm p-5 rounded-xl shadow-inner border border-slate-700 h-[calc(100%-2rem)] flex flex-col">
+            <div class="space-y-3 flex-1 overflow-y-auto pr-2">
+              ${[
+                { hash: "0x3f7a...c91e", status: "Verified" },
+                { hash: "0xa1b4...88f2", status: "Verified" },
+                { hash: "0x09cc...d43a", status: "Verified" },
+                { hash: "0xf22d...1b09", status: "Pending" },
+                { hash: "0x77e1...5c30", status: "Verified" },
+              ].map(item => `
+                <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                  <span>&gt; block_hash: ${item.hash}</span>
+                  ${item.status === 'Verified' ? 
+                    `<span class="flex items-center gap-1 text-emerald-400"><i data-lucide="check-circle-2" class="w-[14px] h-[14px]"></i> ${t.status_verified}</span>` : 
+                    `<span class="flex items-center gap-1 text-amber-400"><i data-lucide="clock" class="w-[14px] h-[14px]"></i> ${t.status_pending}</span>`
+                  }
+                </div>
+              `).join('')}
+              <div class="animate-pulse pt-2 text-slate-500">&gt; awaiting next block...</div>
+            </div>
+            
+            <div class="mt-4 pt-4 border-t border-slate-700 grid grid-cols-2 gap-4 text-xs text-slate-300">
+              <div>
+                <div class="text-slate-500">${t.bc_nodes}</div>
+                <div class="text-lg text-white">12/12</div>
+              </div>
+              <div>
+                <div class="text-slate-500">${t.bc_consensus}</div>
+                <div class="text-lg text-white">100%</div>
+              </div>
+              <div class="col-span-2">
+                <div class="text-slate-500">${t.bc_immutable}</div>
+                <div class="text-emerald-400">Jan 2026</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const renderEsg = (t) => `
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- LAYER 3: ESG SCORE -->
+        <div class="space-y-4">
+          <h3 class="font-black text-lg tracking-wide text-slate-800 dark:text-white flex items-center gap-2">
+            <i data-lucide="database" class="text-indigo-500 w-[20px] h-[20px]"></i> ${t.layer3_title}
+          </h3>
+          <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700">
+            <div class="flex items-center justify-between mb-8">
+              <div>
+                <h4 class="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase">Overall ESG</h4>
+                <div class="text-5xl font-black text-indigo-600 dark:text-indigo-400 mt-1">65.0</div>
+              </div>
+              <div class="h-24 w-24 rounded-full border-8 border-indigo-100 dark:border-indigo-900/50 flex items-center justify-center relative">
+                <svg class="absolute inset-0 w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                  <path class="text-indigo-500 stroke-current" stroke-width="3.8" stroke-dasharray="65, 100" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                </svg>
+                <span class="font-bold text-slate-700 dark:text-slate-300">/100</span>
+              </div>
+            </div>
+
+            ${ProgressBar(t.esg_env, 71.7, 100, "bg-emerald-500")}
+            ${ProgressBar(t.esg_soc, 73.2, 100, "bg-blue-500")}
+            ${ProgressBar(t.esg_gov, 76.7, 100, "bg-indigo-500")}
+            
+            <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-700">
+               ${ProgressBar(lang === 'id' ? "Dampak emisi" : "Emission Impact", 38.5, 100, "bg-red-400")}
+            </div>
+          </div>
+        </div>
+
+        <!-- LAYER 4: EIRR CALCULATION -->
+        <div class="space-y-4">
+           <h3 class="font-black text-lg tracking-wide text-slate-800 dark:text-white flex items-center gap-2">
+            <i data-lucide="bar-chart-3" class="text-emerald-500 w-[20px] h-[20px]"></i> ${t.layer4_title}
+          </h3>
+          
+          <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+            <!-- Header comparison -->
+            <div class="flex">
+              <div class="flex-1 p-4 bg-slate-50 dark:bg-slate-700/50 text-center border-r border-slate-200 dark:border-slate-600">
+                <div class="text-xs font-bold text-slate-500 uppercase">${t.eirr_conv}</div>
+                <div class="text-2xl font-black text-slate-800 dark:text-white mt-1">18.0%</div>
+              </div>
+              <div class="flex-1 p-4 bg-emerald-500 text-center text-white">
+                <div class="text-xs font-bold text-emerald-100 uppercase">${t.eirr_veritas}</div>
+                <div class="text-2xl font-black mt-1">19.84%</div>
+              </div>
+            </div>
+
+            <!-- Breakdown table -->
+            <div class="p-6 space-y-4">
+              <div class="flex justify-between items-center pb-3 border-b border-dashed border-slate-200 dark:border-slate-700">
+                <span class="font-medium text-slate-600 dark:text-slate-300">${t.eirr_fin}</span>
+                <span class="font-bold">+18.00%</span>
+              </div>
+              <div class="flex justify-between items-center pb-3 border-b border-dashed border-slate-200 dark:border-slate-700">
+                <span class="font-medium text-slate-600 dark:text-slate-300">${t.eirr_pen}</span>
+                <span class="font-bold text-red-500">-6.16%</span>
+              </div>
+              <div class="flex justify-between items-center pb-3 border-b border-slate-200 dark:border-slate-700">
+                <span class="font-medium text-slate-600 dark:text-slate-300">${t.eirr_bonus}</span>
+                <span class="font-bold text-emerald-500">+8.00%</span>
+              </div>
+              <div class="flex justify-between items-center pt-2 text-lg">
+                <span class="font-black">${t.eirr_final}</span>
+                <span class="font-black text-emerald-600 dark:text-emerald-400">+19.84%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recommendation Alert -->
+          <div class="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-xl p-5 text-emerald-800 dark:text-emerald-300">
+            <h4 class="font-black text-lg flex items-center gap-2 mb-2">
+              <i data-lucide="award" class="w-[20px] h-[20px]"></i> ${t.recom_title}
+            </h4>
+            <p class="text-sm leading-relaxed text-emerald-700 dark:text-emerald-400">
+              ${t.recom_desc}
+            </p>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const renderReports = (t) => `
+      <div class="flex flex-col items-center justify-center h-64 text-slate-400">
+        <i data-lucide="file-text" class="w-12 h-12 mb-4 opacity-50"></i>
+        <p>${t.report_msg}</p>
+      </div>
+    `;
+
+    // --- LOGIC & DOM MANIPULATION ---
+    
+    function updateApp() {
+      const t = dict[lang];
+      
+      // Update Theme Class
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-icon').setAttribute('data-lucide', 'sun');
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.getElementById('theme-icon').setAttribute('data-lucide', 'moon');
+      }
+
+      // Update Header Text & Language Button
+      document.getElementById('lang-text').innerText = lang === 'en' ? 'ID' : 'EN';
+      document.getElementById('alert-ai').innerText = t.alert_ai;
+      document.getElementById('app-subtitle').innerText = t.appSubtitle;
+      
+      // Render Sidebar Navigation
+      const navItems = [
+        { id: 'dashboard', icon: 'layout-dashboard', label: t.nav_dashboard },
+        { id: 'iot', icon: 'cpu', label: t.nav_iot },
+        { id: 'esg', icon: 'activity', label: t.nav_esg },
+        { id: 'reports', icon: 'file-text', label: t.nav_reports },
+      ];
+
+      const navHtml = navItems.map(item => `
+        <button onclick="setTab('${item.id}')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+          activeTab === item.id 
+            ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20' 
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white'
+        }">
+          <i data-lucide="${item.icon}" class="w-[20px] h-[20px]"></i>
+          <span class="font-medium">${item.label}</span>
+        </button>
+      `).join('');
+      
+      document.getElementById('sidebar-nav').innerHTML = navHtml;
+      
+      // Set Header Title based on active tab
+      const activeItem = navItems.find(i => i.id === activeTab);
+      if(activeItem) document.getElementById('header-title').innerText = activeItem.label;
+
+      // Render Active Tab Content
+      const contentContainer = document.getElementById('tab-content');
+      
+      // Re-trigger animation
+      contentContainer.classList.remove('fade-in', 'slide-in');
+      void contentContainer.offsetWidth; // trigger reflow
+      contentContainer.classList.add('fade-in', 'slide-in');
+
+      if (activeTab === 'dashboard') {
+        contentContainer.innerHTML = renderDashboard(t);
+      } else if (activeTab === 'iot') {
+        contentContainer.innerHTML = renderIot(t);
+      } else if (activeTab === 'esg') {
+        contentContainer.innerHTML = renderEsg(t);
+      } else if (activeTab === 'reports') {
+        contentContainer.innerHTML = renderReports(t);
+      }
+
+      // Re-initialize Lucide Icons for newly injected HTML
+      lucide.createIcons();
+    }
+
+    // --- EVENT HANDLERS ---
+    
+    function setTab(tabId) {
+      activeTab = tabId;
+      updateApp();
+    }
+
+    document.getElementById('lang-toggle').addEventListener('click', () => {
+      lang = lang === 'en' ? 'id' : 'en';
+      updateApp();
+    });
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      theme = theme === 'light' ? 'dark' : 'light';
+      updateApp();
+    });
+
+    // --- INITIALIZATION ---
+    updateApp();
+
+  </script>
+</body>
+</html>
